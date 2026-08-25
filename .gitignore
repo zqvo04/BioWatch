@@ -1,0 +1,27 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Python and Node build artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+dist/
+coverage/
+.pytest_cache/
+
+# Runtime state and fetched source artifacts
+state/*.json
+state/*.sqlite
+artifacts/
+.cache/
+
+# Editor and operating-system files
+.DS_Store
+.vscode/
+.idea/
