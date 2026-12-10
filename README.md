@@ -45,6 +45,8 @@ BioWatch는 자동 매수·매도 또는 자동 결론 시스템이 아닙니다
 | 중요도·해석 (UTC 14:00) | Hermes 예약 작업 (GitHub API 로 읽고 쓰기) | `prompts/classify.md` |
 | 검증·Notion 기록 | GitHub Actions `publish` | `pipeline/validate.py`, `pipeline/publish.py` |
 
+**현재 중단 상태 — 재개 시 [`docs/HANDOFF.ko.md`](docs/HANDOFF.ko.md) 먼저 확인.**
+
 운영 절차·설정·장애 대응: [`docs/operations/hermes-runbook.ko.md`](docs/operations/hermes-runbook.ko.md). 로컬 PC 설치는 필요 없습니다 (`.env.example` 은 개발·테스트용).
 
 ---
