@@ -32,15 +32,14 @@
 - LLM 실패(파일 없음·형식 깨짐) → 전부 `미분류` 로 기록.
 - 중복 방지: `state/state.json` 의 `seen`(event_id) + Notion `Identifier` 조회 2중.
 
-## 3. ⚠️ 중단 시 주의 — 예약 실행은 아직 켜져 있음
+## 3. 예약 실행: 비활성화됨 (2026-12-10)
 
-`.github/workflows/collect.yml`, `publish.yml` 의 schedule 이 살아 있으면, Hermes 없이도:
-- 월·수·금 collect 가 계속 수집·커밋하고,
-- UTC 18:00 publish 예비 실행이 새 이벤트를 **`미분류`로 Notion 에 계속 기록**한다.
-- 현재 `data/pending/` 에 21건 대기 중 → 첫 예비 실행 때 `미분류`로 기록된다.
+collect, publish 두 워크플로 모두 `disabled_manually` (GitHub Actions 에서 수동 비활성화, API 로 확인).
+- Notion 에는 아무것도 기록되지 않았다 (Events DB 0행).
+- `data/pending/` 에 21건이 분류 대기 상태로 남아 있다 (2026-12-10 수집분).
 
-완전히 멈추려면: GitHub 저장소 → Actions → collect / publish 각각 → 오른쪽 `···` → **Disable workflow**.
-재개할 때 같은 메뉴에서 **Enable workflow**.
+재개: Actions → collect / publish 각각 → `···` → **Enable workflow**.
+Enable 하는 순간부터 예약(UTC 13:00 수집, 18:00 예비 publish)이 다시 돈다. LLM 단계를 정하기 전에 켜면 publish 예비 실행이 대기 21건을 `미분류`로 기록한다.
 
 ## 4. 결정 기록 (승인 게이트)
 
@@ -77,7 +76,7 @@ LLM 단계의 입출력 계약은 단순하다: `data/pending/events.json` 을 �
 - **C. LLM 없이 운영**: publish 예비 실행만으로 전부 `미분류` 기록 → 사람이 Notion 에서 직접 판정.
 
 ### 재개 체크리스트
-1. Actions → collect / publish 가 Disable 돼 있으면 Enable.
+1. LLM 단계 방식(아래 A/B/C)을 먼저 정한 뒤 Actions → collect / publish 를 Enable.
 2. `data/pending/` 이 남아 있으면 Actions → publish → Run workflow 로 먼저 처리(안 하면 collect 가 "pending 미처리"로 실패).
 3. Actions → collect → Run workflow → 로그의 출처별 `ok` / `확인 불가` 확인. 비밀값 만료 여부 확인.
 4. 6장 1·2번(FMP, Notion 쓰기) 먼저 검증.
