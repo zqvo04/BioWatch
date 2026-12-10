@@ -130,7 +130,9 @@ def publish(run_dir=None, dry_run=False, wait_llm=False):
     if dry_run:
         write_json(run_dir / "notion_payload.json", payload)
     else:
-        st["snapshot"].update(run["baseline"])
+        st["snapshot"].update(run.get("baseline", {}))  # pre-split pending files kept baseline inline
+        if (run_dir / "baseline.json").exists():
+            st["snapshot"].update(json.loads((run_dir / "baseline.json").read_text()))
         save_state(st)
 
     if not written and not failed:

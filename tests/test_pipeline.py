@@ -63,7 +63,11 @@ def run(env):
     C.collect(TODAY, env / "cfg.yaml")
     d = env / "data" / "pending"
     r = json.loads((d / "events.json").read_text())
-    (d / "events.json").rename(d / "events.done.json")  # let the next collect start (publish normally archives)
+    b = d / "baseline.json"
+    r["baseline"] = json.loads(b.read_text()) if b.exists() else {}
+    assert "baseline" not in json.loads((d / "events.json").read_text())  # Hermes never sees baseline
+    (d / "events.json").rename(d / "events.done.json")
+    b.unlink(missing_ok=True)  # let the next collect start (publish normally archives)
     return d, r
 
 
@@ -201,8 +205,7 @@ def _publish_env(env):
              item_code="", url="https://clinicaltrials.gov/study/NCT07108894", search_query="q",
              collected_at="2026-12-10T00:00:00+00:00", snapshot=None)
     d = env / "data" / "runs" / "r1"
-    C.write_json(d / "events.json", {"run_id": "r1", "source_status": {"SEC:ABCL": "ok (0건)"},
-                                     "baseline": {}, "events": [e]})
+    C.write_json(d / "events.json", {"run_id": "r1", "source_status": {"SEC:ABCL": "ok (0건)"}, "events": [e]})
     return d
 
 

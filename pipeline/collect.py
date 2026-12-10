@@ -66,5 +66,7 @@ def collect(today=None, config=ROOT / "config" / "watchlist.yaml"):
     (pending / "classified.json").unlink(missing_ok=True)  # stale LLM output from a late upload
     if events or baseline:  # baseline alone still needs publish to store it
         write_json(pending / "events.json", {"run_id": run_id, "collected_at": now, "since": since.isoformat(),
-                                             "source_status": status, "baseline": baseline, "events": events})
+                                             "source_status": status, "events": events})
+        if baseline:  # separate file: Hermes reads only events.json (LLM context + its local logs stay small)
+            write_json(pending / "baseline.json", baseline)
     return status
