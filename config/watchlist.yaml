@@ -1,0 +1,53 @@
+# 워치리스트. 기업 추가·삭제는 이 파일만 수정. active: false 이면 수집 안 함.
+# CIK: Notion Entity Card 값. lead_sponsor_aliases: CT.gov 리드 스폰서 이름(소문자·악센트 제거 후 포함 여부로 비교).
+lookback_days: 30      # 이 기간 안의 공시·논문·시험 변경만 후보. 이미 기록된 것은 state/seen.json 으로 제외
+fmp_days_ahead: 90
+
+companies:
+  - ticker: ABCL
+    active: true
+    name: AbCellera Biologics Inc.
+    cik: "0001703057"
+    ctgov_sponsors: ["AbCellera"]
+    lead_sponsor_aliases: ["abcellera"]
+    pubmed_query: '"AbCellera"[ad]'
+
+  - ticker: CRSP
+    active: false
+    name: CRISPR Therapeutics AG
+    cik: "0001674416"
+    ctgov_sponsors: ["CRISPR Therapeutics"]
+    lead_sponsor_aliases: ["crispr therapeutics"]
+    pubmed_query: '"CRISPR Therapeutics"[ad]'
+
+  - ticker: HIMS
+    active: false
+    name: Hims & Hers Health, Inc.
+    cik: "0001773751"
+    ctgov_sponsors: ["Hims"]
+    lead_sponsor_aliases: ["hims hers"]
+    pubmed_query: '"Hims & Hers"[ad]'
+
+  - ticker: LLY
+    active: false
+    name: Eli Lilly and Company
+    cik: "0000059478"
+    ctgov_sponsors: ["Eli Lilly"]
+    lead_sponsor_aliases: ["eli lilly"]
+    pubmed_query: '"Eli Lilly"[ad] AND (tirzepatide OR donanemab)'   # 논문 수가 많아 키워드로 좁힘 (G4 후 조정)
+
+  - ticker: RXRX
+    active: false
+    name: Recursion Pharmaceuticals, Inc.
+    cik: "0001601830"
+    ctgov_sponsors: ["Recursion"]
+    lead_sponsor_aliases: ["recursion pharmaceuticals"]
+    pubmed_query: '"Recursion Pharmaceuticals"[ad]'
+
+  - ticker: SDGR
+    active: false
+    name: Schrödinger, Inc.
+    cik: "0001490978"
+    ctgov_sponsors: ["Schrodinger"]
+    lead_sponsor_aliases: ["schrodinger"]
+    pubmed_query: '"Schrodinger"[ad] AND drug'

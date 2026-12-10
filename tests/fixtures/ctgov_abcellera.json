@@ -1,0 +1,99 @@
+{
+ "studies": [
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT04701658",
+     "briefTitle": "A Real World Study of Bamlanivimab in Participants With Mild-to-Moderate Coronavirus Disease 2019 (COVID-19)"
+    },
+    "statusModule": {
+     "overallStatus": "COMPLETED",
+     "primaryCompletionDateStruct": {
+      "date": "2021-06-22"
+     },
+     "lastUpdatePostDateStruct": {
+      "date": "2021-11-16"
+     }
+    },
+    "sponsorCollaboratorsModule": {
+     "leadSponsor": {
+      "name": "Eli Lilly and Company"
+     }
+    },
+    "descriptionModule": {
+     "briefSummary": "The purpose of this study is to find out whether bamlanivimab is able to stop COVID-19 from getting worse. Participants with mild-to-moderate COVID-19 will receive bamlanivimab via an injection into a vein. These participants will be matched to similar COVID-19 patients who received other treatment at a local medical center. All participants will be followed to learn how their disease responds. Participation could last about 3 months and includes two required visits to the study site, with the remainder of assessments performed by phone or by medical record review."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "COVID-19"
+     ]
+    },
+    "designModule": {
+     "phases": [
+      "PHASE2"
+     ],
+     "enrollmentInfo": {
+      "count": 109
+     }
+    },
+    "armsInterventionsModule": {
+     "interventions": [
+      {
+       "name": "Bamlanivimab"
+      }
+     ]
+    }
+   },
+   "hasResults": true
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT07108894",
+     "briefTitle": "A First-in-Human Phase 1 Single-Ascending Dose Study of ABCL575 in Healthy Participants"
+    },
+    "statusModule": {
+     "overallStatus": "ACTIVE_NOT_RECRUITING",
+     "primaryCompletionDateStruct": {
+      "date": "2027-04"
+     },
+     "lastUpdatePostDateStruct": {
+      "date": "2026-12-08"
+     }
+    },
+    "sponsorCollaboratorsModule": {
+     "leadSponsor": {
+      "name": "AbCellera Biologics Inc."
+     }
+    },
+    "descriptionModule": {
+     "briefSummary": "This study aims to assess the safety and tolerability of ABCL575 in healthy participants following single ascending dose (SAD), in comparison to a placebo"
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Healthy Volunteers"
+     ]
+    },
+    "designModule": {
+     "phases": [
+      "PHASE1"
+     ],
+     "enrollmentInfo": {
+      "count": 40
+     }
+    },
+    "armsInterventionsModule": {
+     "interventions": [
+      {
+       "name": "ABCL575"
+      },
+      {
+       "name": "Placebo (Normal Saline 0.9%)"
+      }
+     ]
+    }
+   },
+   "hasResults": false
+  }
+ ]
+}

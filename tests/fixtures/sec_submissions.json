@@ -1,0 +1,8 @@
+{"_note": "synthetic fixture shaped like data.sec.gov submissions (real fetch blocked: 403 without contact email)",
+ "cik": "1703057",
+ "filings": {"recent": {
+   "accessionNumber": ["0001703057-26-000101", "0001703057-26-000099", "0001703057-25-000050"],
+   "filingDate": ["2026-12-01", "2026-11-25", "2025-01-10"],
+   "form": ["8-K", "10-Q", "8-K"],
+   "items": ["2.02,9.01", "", "5.02"],
+   "primaryDocument": ["abcl-20261201.htm", "abcl-10q.htm", "abcl-20250110.htm"]}}}
