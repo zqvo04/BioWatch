@@ -3,7 +3,7 @@
 ## 1. 최초 설치 (터미널에 한 줄씩 복붙)
 
 ```bash
-git clone https://github.com/zqvo04/BioWatch.git ~/BioWatch
+git clone -b claude/eloquent-fermi-hczpew https://github.com/zqvo04/BioWatch.git ~/BioWatch   # main 반영 전까지 작업 브랜치 사용
 ```
 ```bash
 cd ~/BioWatch && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
