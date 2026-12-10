@@ -46,7 +46,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data state
+          git add -A   # only data/ and state/ change in CI (data/raw is gitignored)
           git diff --cached --quiet || git commit -m "data: collect $(date -u +%Y-%m-%dT%H%MZ)"
           git pull --rebase && git push
       - if: steps.collect.outcome == 'failure'
