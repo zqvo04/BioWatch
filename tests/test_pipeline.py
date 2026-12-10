@@ -79,14 +79,24 @@ def test_collect_all_sources(env):
 
 def test_ctgov_excludes_collaborator_only_trials(env):
     _, r = run(env)
+    assert not [e for e in r["events"] if e["source"] == "ClinicalTrials"]  # first posted 2025 -> baseline only
+    assert "ClinicalTrials:NCT07108894" in r["baseline"]
+    assert "ClinicalTrials:NCT04701658" not in r["baseline"]  # Lilly-led: excluded entirely
+
+
+def test_ctgov_newly_posted_trial_is_event(env, monkeypatch):
+    data = json.loads((FX / "ctgov_abcellera.json").read_text())
+    for s in data["studies"]:
+        s["protocolSection"]["statusModule"]["studyFirstPostDateStruct"]["date"] = "2026-12-01"
+    monkeypatch.setattr(sources, "get", lambda url, **kw: Resp(data) if "clinicaltrials" in url else fake_get(url, **kw))
+    _, r = run(env)
     ct = [e for e in r["events"] if e["source"] == "ClinicalTrials"]
-    assert [e["identifier"] for e in ct] == ["NCT07108894@2026-12-08"]  # Lilly-led NCT04701658 excluded
-    assert "ClinicalTrials:NCT04701658" not in r["baseline"]
+    assert [(e["identifier"], e["event_type"]) for e in ct] == [("NCT07108894@2026-12-08", "trial_new")]
 
 
 def test_dedup_second_run_writes_nothing(env):
     d, r = run(env)
-    assert len(r["events"]) == 5  # SEC 1, CT 1, PubMed 2, FMP 1
+    assert len(r["events"]) == 4  # SEC 1, PubMed 2, FMP 1 (CT trial baselined)
     st = C.load_state()  # simulate a successful publish
     for e in r["events"]:
         st["seen"][e["event_id"]] = "x"

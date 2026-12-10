@@ -13,15 +13,15 @@ companies:
     pubmed_query: '"AbCellera"[ad]'
 
   - ticker: CRSP
-    active: false
+    active: true
     name: CRISPR Therapeutics AG
     cik: "0001674416"
     ctgov_sponsors: ["CRISPR Therapeutics"]
-    lead_sponsor_aliases: ["crispr therapeutics"]
+    lead_sponsor_aliases: ["crispr therapeutics", "vertex"]   # Vertex 주관 공동개발 시험(exa-cel 등) 포함. query.spons 로 CRSP 참여 시험만 검색되므로 Vertex 단독 시험은 안 섞임
     pubmed_query: '"CRISPR Therapeutics"[ad]'
 
   - ticker: HIMS
-    active: false
+    active: true
     name: Hims & Hers Health, Inc.
     cik: "0001773751"
     ctgov_sponsors: ["Hims"]
@@ -29,7 +29,7 @@ companies:
     pubmed_query: '"Hims & Hers"[ad]'
 
   - ticker: LLY
-    active: false
+    active: true
     name: Eli Lilly and Company
     cik: "0000059478"
     ctgov_sponsors: ["Eli Lilly", "Loxo Oncology"]
@@ -37,7 +37,7 @@ companies:
     pubmed_query: '"Eli Lilly"[ad] AND (tirzepatide OR donanemab)'   # 논문 수가 많아 키워드로 좁힘 (G4 후 조정)
 
   - ticker: RXRX
-    active: false
+    active: true
     name: Recursion Pharmaceuticals, Inc.
     cik: "0001601830"
     ctgov_sponsors: ["Recursion"]
@@ -45,7 +45,7 @@ companies:
     pubmed_query: '"Recursion Pharmaceuticals"[ad]'
 
   - ticker: SDGR
-    active: false
+    active: true
     name: Schrödinger, Inc.
     cik: "0001490978"
     ctgov_sponsors: ["Schrödinger"]   # CT.gov 검색은 움라우트 필요 (Schrodinger 는 0건)

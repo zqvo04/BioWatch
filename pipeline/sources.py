@@ -74,7 +74,7 @@ def sec_text(base, primary, h):
 # ---------- ClinicalTrials.gov v2 ----------
 CT_URL = "https://clinicaltrials.gov/api/v2/studies"
 CT_FIELDS = ("NCTId,BriefTitle,LeadSponsorName,OverallStatus,Phase,Condition,InterventionName,"
-             "PrimaryCompletionDate,EnrollmentCount,HasResults,LastUpdatePostDate,BriefSummary")
+             "PrimaryCompletionDate,EnrollmentCount,HasResults,LastUpdatePostDate,StudyFirstPostDate,BriefSummary")
 TRACKED = ("status", "phase", "primary_completion", "enrollment", "has_results")
 
 
@@ -120,9 +120,10 @@ def ctgov(c, since, seen, snap, now):
         upd = st["lastUpdatePostDateStruct"]["date"]
         key = f"ClinicalTrials:{nct}"
         old = snap.get(key)
+        first = st.get("studyFirstPostDateStruct", {}).get("date", "")
         if old is None:
-            if upd < since.isoformat():
-                baseline[key] = cur  # known old trial: remember silently, no event
+            if first < since.isoformat():
+                baseline[key] = cur  # existing trial not yet tracked: remember silently, report only later changes
                 continue
             etype, changes = "trial_new", []
             title = f"[{nct}] 신규 추적: {p['identificationModule'].get('briefTitle', '')}"
@@ -135,7 +136,7 @@ def ctgov(c, since, seen, snap, now):
         ident = f"{nct}@{upd}"
         if f"ClinicalTrials:{ident}" in seen:
             continue
-        facts = dict(cur, lead_sponsor=lead, last_update=upd,
+        facts = dict(cur, lead_sponsor=lead, last_update=upd, first_posted=first,
                      conditions=p.get("conditionsModule", {}).get("conditions", []),
                      interventions=[i["name"] for i in p.get("armsInterventionsModule", {}).get("interventions", [])],
                      brief_title=p["identificationModule"].get("briefTitle"))
