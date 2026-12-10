@@ -60,8 +60,11 @@ def env(tmp_path, monkeypatch):
 
 
 def run(env):
-    d = C.collect(TODAY, env / "cfg.yaml")
-    return d, json.loads((d / "events.json").read_text())
+    C.collect(TODAY, env / "cfg.yaml")
+    d = env / "data" / "pending"
+    r = json.loads((d / "events.json").read_text())
+    (d / "events.json").rename(d / "events.done.json")  # let the next collect start (publish normally archives)
+    return d, r
 
 
 def test_collect_all_sources(env):
@@ -102,9 +105,10 @@ def test_dedup_second_run_writes_nothing(env):
         st["seen"][e["event_id"]] = "x"
         if e["snapshot"]:
             st["snapshot"][e["snapshot"][0]] = e["snapshot"][1]
+    st["snapshot"].update(r["baseline"])
     C.save_state(st)
-    _, r2 = run(env)
-    assert r2["events"] == []
+    C.collect(TODAY, env / "cfg.yaml")
+    assert not (env / "data" / "pending" / "events.json").exists()  # nothing new -> no pending at all
 
 
 def test_ctgov_change_detected(env):
@@ -215,3 +219,57 @@ def test_publish_stops_on_validation_failure(env):
     (d / "classified.json").write_text(json.dumps(cls("ORR 62% 달성")))
     assert P.publish(d, dry_run=True) == 1
     assert not (d / "notion_payload.json").exists()
+
+
+class FakeNotion:
+    rows = []
+
+    def exists(self, ident):
+        return ident in self.rows
+
+    def create(self, e, props):
+        self.rows.append(e["identifier"])
+
+
+def _pending(env):
+    d = _publish_env(env)
+    p = env / "data" / "pending"
+    d.rename(p)
+    return p
+
+
+def test_publish_waits_for_llm_then_archives(env, monkeypatch):
+    monkeypatch.setattr(P, "Notion", FakeNotion)
+    FakeNotion.rows = []
+    p = _pending(env)
+    assert P.publish(wait_llm=True) == 0 and (p / "events.json").exists()  # Hermes not done: untouched
+    (p / "classified.json").write_text(json.dumps(cls("NCT07108894 1상 신규 추적.")))
+    assert P.publish(wait_llm=True) == 0
+    assert not p.exists() and (env / "data" / "runs" / "r1" / "summary.md").exists()
+    assert FakeNotion.rows == ["NCT07108894@2026-12-08"]
+    assert "ClinicalTrials:NCT07108894@2026-12-08" in C.load_state()["seen"]
+    assert P.publish() == 0  # nothing pending anymore
+
+
+def test_publish_fallback_without_llm_writes_unclassified(env, monkeypatch):
+    monkeypatch.setattr(P, "Notion", FakeNotion)
+    FakeNotion.rows = []
+    _pending(env)
+    assert P.publish() == 0 and FakeNotion.rows == ["NCT07108894@2026-12-08"]
+
+
+def test_validation_failure_archives_and_keeps_unseen(env, monkeypatch):
+    monkeypatch.setattr(P, "Notion", FakeNotion)
+    FakeNotion.rows = []
+    p = _pending(env)
+    (p / "classified.json").write_text(json.dumps(cls("ORR 62%")))
+    assert P.publish() == 1
+    assert FakeNotion.rows == [] and not p.exists()
+    assert (env / "data" / "runs" / "r1-validation-failed").exists()
+    assert C.load_state()["seen"] == {}
+
+
+def test_collect_refuses_when_previous_pending_unprocessed(env):
+    _pending(env)
+    with pytest.raises(RuntimeError):
+        C.collect(TODAY, env / "cfg.yaml")

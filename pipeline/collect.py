@@ -36,6 +36,9 @@ def collect(today=None, config=ROOT / "config" / "watchlist.yaml"):
     now = now_dt.isoformat(timespec="seconds")
     today = today or date.today()
     since = today - timedelta(days=cfg["lookback_days"])
+    pending = ROOT / "data" / "pending"
+    if (pending / "events.json").exists():
+        raise RuntimeError("data/pending/events.json 미처리 상태 — publish 먼저 실행 필요")
     st = load_state()
     seen, snap = st["seen"], st["snapshot"]
     run_id = now_dt.strftime("%Y-%m-%dT%H%M%SZ")
@@ -50,7 +53,7 @@ def collect(today=None, config=ROOT / "config" / "watchlist.yaml"):
             return
         events.extend(evs)
         baseline.update(base)
-        write_json(raw_dir / f"{name.replace(':', '_')}_{now_dt:%H%M%S}.json", raw)  # append-only archive
+        write_json(raw_dir / f"{name.replace(':', '_')}_{now_dt:%H%M%S}.json", raw)  # kept as Actions artifact (90d), not in git
         status[name] = f"ok ({len(evs)}건)"
 
     for c in active:
@@ -60,7 +63,8 @@ def collect(today=None, config=ROOT / "config" / "watchlist.yaml"):
         attempt(f"PubMed:{t}", lambda: sources.pubmed(c, since, seen, now))
     attempt("EarningsCalendar", lambda: sources.fmp(active, today, cfg["fmp_days_ahead"], seen, snap, now))
 
-    run_dir = ROOT / "data" / "runs" / run_id
-    write_json(run_dir / "events.json", {"run_id": run_id, "collected_at": now, "since": since.isoformat(),
-                                         "source_status": status, "baseline": baseline, "events": events})
-    return run_dir
+    (pending / "classified.json").unlink(missing_ok=True)  # stale LLM output from a late upload
+    if events or baseline:  # baseline alone still needs publish to store it
+        write_json(pending / "events.json", {"run_id": run_id, "collected_at": now, "since": since.isoformat(),
+                                             "source_status": status, "baseline": baseline, "events": events})
+    return status

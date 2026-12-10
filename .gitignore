@@ -17,6 +17,7 @@ coverage/
 
 # Runtime state and fetched source artifacts
 state/*.json
+!state/state.json
 state/*.sqlite
 artifacts/
 .cache/
@@ -25,3 +26,7 @@ artifacts/
 .DS_Store
 .vscode/
 .idea/
+
+# raw API responses: uploaded as Actions artifact, not committed
+data/raw/
+state/*.tmp

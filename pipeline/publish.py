@@ -1,9 +1,11 @@
 """Stage 3: validate classified.json -> write Notion Events DB -> update state -> print summary."""
 import json
 import os
+import shutil
 
 import requests
 
+from . import collect as C
 from .collect import load_state, save_state, write_json
 from .validate import validate
 
@@ -78,9 +80,22 @@ def load_classified(run_dir):
     return cls if isinstance(cls, list) else None
 
 
-def publish(run_dir, dry_run=False):
+def archive(run_dir, run_id):
+    """Move processed data/pending -> data/runs/<run_id> so the next collect can start."""
+    shutil.move(str(run_dir), str(C.ROOT / "data" / "runs" / run_id))
+
+
+def publish(run_dir=None, dry_run=False, wait_llm=False):
+    """wait_llm: if events exist but classified.json is not there yet, do nothing (Hermes still working)."""
+    run_dir = run_dir or C.ROOT / "data" / "pending"
+    if not (run_dir / "events.json").exists():
+        print("처리할 pending 없음")
+        return 0
     run = json.loads((run_dir / "events.json").read_text())
     events = run["events"]
+    if wait_llm and events and not (run_dir / "classified.json").exists():
+        print(f"LLM 분류 대기 중 ({len(events)}건)")
+        return 0
     cls = load_classified(run_dir) if events else []
     failed = {k: v for k, v in run["source_status"].items() if not v.startswith("ok")}
     if cls is not None and events:
@@ -89,6 +104,8 @@ def publish(run_dir, dry_run=False):
             msg = "🚨 BioWatch 검증 실패 — Notion 쓰기 전체 중단\n" + "\n".join(f"- {x}" for x in errs)
             (run_dir / "summary.md").write_text(msg)
             print(msg)
+            if not dry_run:
+                archive(run_dir, run["run_id"] + "-validation-failed")  # events stay unseen -> re-collected next run
             return 1
     by_id = {x["event_id"]: x for x in cls or []}
 
@@ -117,6 +134,8 @@ def publish(run_dir, dry_run=False):
         save_state(st)
 
     if not written and not failed:
+        if not dry_run:
+            archive(run_dir, run["run_id"])
         return 0  # nothing new: no notification
     lines = [f"📡 BioWatch {run['run_id']}{' (dry-run)' if dry_run else ''}: 신규 {len(written)}건"
              + (f", Notion 중복 {skipped}건 건너뜀" if skipped else "")
@@ -129,4 +148,6 @@ def publish(run_dir, dry_run=False):
     msg = "\n".join(lines)
     (run_dir / "summary.md").write_text(msg)
     print(msg)
+    if not dry_run:
+        archive(run_dir, run["run_id"])
     return 0

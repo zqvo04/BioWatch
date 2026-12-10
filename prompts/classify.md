@@ -1,7 +1,7 @@
 # BioWatch 이벤트 분류 (2단계 LLM)
 
-입력: 같은 폴더의 `events.json` (`events` 배열). **이 파일 외의 정보는 사용하지 않는다.**
-출력: 같은 폴더에 `classified.json` 저장. JSON 배열만, 다른 텍스트 없이:
+입력: `data/pending/events.json` 의 `events` 배열. **이 파일 외의 정보는 사용하지 않는다.**
+출력: `data/pending/classified.json`. JSON 배열만, 다른 텍스트 없이:
 
 ```json
 [{"event_id": "입력 그대로", "priority": "High|Med|Low", "article_candidate": true, "why_relevant": "1~2문장 한국어"}]

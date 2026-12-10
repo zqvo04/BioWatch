@@ -1,61 +1,67 @@
-# BioWatch 파이프라인 실행 절차 (로컬 PC · Hermes)
+# BioWatch 운영 절차 (GitHub Actions 수집·기록 + Hermes LLM)
 
-## 1. 최초 설치 (터미널에 한 줄씩 복붙)
+PC 에는 아무것도 설치하지 않는다. Hermes 에 GitHub 토큰 1개만 둔다.
 
-```bash
-git clone -b claude/eloquent-fermi-hczpew https://github.com/zqvo04/BioWatch.git ~/BioWatch   # main 반영 전까지 작업 브랜치 사용
-```
-```bash
-cd ~/BioWatch && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-```
-```bash
-cp .env.example .env
-```
-그다음 `.env` 를 열어 `SEC_USER_AGENT`(이름 + 연락 이메일), `FMP_API_KEY`, `NOTION_TOKEN` 입력. `.env` 는 git 에 올라가지 않는다.
+## 흐름 (월·수·금)
 
-설치 확인 (전부 passed 여야 함):
-```bash
-cd ~/BioWatch && .venv/bin/python -m pytest -q
-```
-
-## 2. 수동 1회 실행 (Notion 쓰기 없이)
-
-```bash
-cd ~/BioWatch && .venv/bin/python -m pipeline collect
-```
-출력된 폴더(`data/runs/<시각>/`)의 `events.json` 을 LLM 단계로 분류 → `classified.json` 저장 (아래 3의 2단계).
-```bash
-cd ~/BioWatch && .venv/bin/python -m pipeline publish --dry-run
-```
-`--dry-run` 은 Notion 에 쓰지 않고 `notion_payload.json` 파일만 만든다. 실제 쓰기는 `--dry-run` 을 빼면 된다 (G5 승인 후).
-
-## 3. Hermes cron 작업 프롬프트 (월·수·금, 예: UTC 13:00)
-
-Hermes 에 아래 지시를 cron 작업으로 등록한다. (Hermes 의 cron 등록 명령은 이 문서에서 확인 불가 — Hermes 설정 방식에 맞춰 입력)
-
-```
-작업 폴더 ~/BioWatch 에서 순서대로 실행하라.
-1) `.venv/bin/python -m pipeline collect` 실행. 마지막 줄에 출력된 폴더를 RUN 이라 한다.
-2) prompts/classify.md 를 읽고 그 지시대로 RUN/events.json 만 근거로 분류해 RUN/classified.json 을 저장하라.
-   events.json 의 events 가 빈 배열이면 이 단계는 건너뛴다. 실패하면 파일을 만들지 말고 다음 단계로.
-3) `.venv/bin/python -m pipeline publish --run RUN` 실행.
-4) 3의 출력이 비어 있지 않으면 그 내용을 그대로 나에게 알림으로 보내라. 비어 있으면 알리지 마라.
-   종료 코드가 0이 아니면 출력 전체를 "BioWatch 오류" 제목으로 보내라.
-5) `git add data && git commit -m "data: run RUN" && git push` 실행 (수집 원본 날짜별 보관).
-숫자·임상 데이터를 직접 만들거나 고치지 마라. 파일 내용 수정은 2단계의 classified.json 작성뿐이다.
-```
-
-## 4. G5 전에 Notion Events DB 에 추가할 필드 (G2 승인분)
-
-| 필드 | 유형 | 옵션 |
+| 시각 (UTC / KST) | 누가 | 하는 일 |
 |---|---|---|
-| Collected At | Date | (시간 포함) |
-| Event Type | Select | 8-K, 8-K/A, trial_new, trial_changed, earnings_scheduled, earnings_moved, paper |
-| Classification | Select | LLM완료, 미분류, 검증실패 |
+| 13:00 / 22:00 | Actions `collect` | 수집 → 새 이벤트가 있으면 `data/pending/events.json` 커밋. 출처 실패 시 워크플로 실패 → GitHub 메일 |
+| 14:00 / 23:00 | Hermes | `events.json` 읽기 → 분류 → `data/pending/classified.json` 업로드 → 요약 알림 |
+| 업로드 즉시 | Actions `publish` | 검증 → Notion 기록 → `data/runs/<시각>/` 로 보관. 검증 실패 시 Notion 쓰기 없음 + 워크플로 실패 → GitHub 메일 |
+| 18:00 / 03:00 | Actions `publish` (예비) | Hermes 가 안 올렸으면 '미분류'로 Notion 기록 |
 
-URL 필드 설명은 "dedup key = Identifier" 로 변경.
+- 수집 원본: 이벤트별 원문은 `data/runs/` 에 영구 보관(git). API 전체 응답은 각 `collect` 실행의 Artifacts 에 90일 보관.
+- 상태(`state/state.json`, 이미 기록한 이벤트·시험 스냅샷)는 Actions 가 커밋. 손으로 지우지 말 것.
 
-## 5. 상태 파일
+## 1회 설정 (GitHub 웹 화면에서)
 
-- `state/state.json`: 이미 쓴 이벤트(`seen`)와 시험·실적일 스냅샷. **로컬 PC 에만 있음 (git 제외). 지우면 지난 30일 이벤트가 다시 후보가 됨** (Notion 쪽 Identifier 중복 검사로 2중 기록은 막힘).
-- 기업 추가·삭제: `config/watchlist.yaml` 의 `active` 만 바꾼다.
+**1) 코드가 main 에 있어야 한다.** GitHub 예약 실행은 기본 브랜치(main)에서만 동작한다.
+
+**2) Actions 비밀값 등록**: 저장소 → Settings → Secrets and variables → Actions → New repository secret
+
+| Name | 값 |
+|---|---|
+| `SEC_USER_AGENT` | `BioWatch research 본인이메일` |
+| `FMP_API_KEY` | FMP 키 |
+| `NOTION_TOKEN` | Notion 통합 토큰 |
+| `NCBI_API_KEY` | (선택) |
+
+**3) Notion 연결**: Events DB 페이지 → `···` → 연결 추가 → 위 통합 선택.
+
+**4) Hermes 용 GitHub 토큰 만들기**: github.com → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token
+- Repository access: Only select repositories → `zqvo04/BioWatch`
+- Permissions → Repository permissions → **Contents: Read and write** (나머지는 기본값)
+- 만든 토큰을 Hermes 의 비밀값 파일(예: `~/.hermes/.env`)에 `BIOWATCH_GITHUB_TOKEN=...` 로 직접 저장. 대화창에 붙여넣지 말 것.
+
+**5) 수집 시험**: 저장소 → Actions → collect → Run workflow. 끝나면 로그에서 출처별 `ok (N건)` / `확인 불가` 확인.
+
+## Hermes 예약 작업 지시문 (월·수·금 UTC 14:00 = KST 23:00)
+
+```
+BioWatch 이벤트 분류 작업. GitHub REST API 만 사용하고 파일을 내 컴퓨터에 남기지 마라.
+토큰은 BIOWATCH_GITHUB_TOKEN. 모든 요청에 헤더 Authorization: Bearer <토큰>, X-GitHub-Api-Version: 2022-11-28.
+API = https://api.github.com/repos/zqvo04/BioWatch/contents
+
+1) GET {API}/data/pending/classified.json → 200 이면 이미 처리됨: 아무것도 하지 말고 종료.
+2) GET {API}/data/pending/events.json (헤더 Accept: application/vnd.github.raw+json)
+   → 404 면 새 이벤트 없음: 알리지 말고 종료. events 배열이 비어 있어도 종료.
+3) GET {API}/prompts/classify.md (Accept: application/vnd.github.raw+json) 를 읽고,
+   그 지시대로 events.json 만 근거로 분류 결과 JSON 배열을 만들어라.
+4) PUT {API}/data/pending/classified.json
+   본문 JSON: {"message": "llm: classify <events.json 의 run_id>", "branch": "main",
+              "content": <분류 결과 JSON 을 UTF-8 → base64 인코딩한 문자열>}
+   응답이 201 이 아니면 응답 전문을 "BioWatch 오류" 제목으로 나에게 알려라.
+5) 나에게 요약을 보내라: 첫 줄 "BioWatch <run_id>: 신규 N건 (Notion 기록은 GitHub Actions 가 진행)",
+   이어서 이벤트마다 "- [priority] ticker title" 한 줄. priority 가 High 인 것은 why_relevant 도 붙여라.
+숫자·임상 데이터를 만들거나 고치지 마라. 네가 쓰는 파일은 classified.json 하나뿐이다.
+```
+
+## 장애 대응
+
+| 증상 | 원인 | 조치 |
+|---|---|---|
+| GitHub 메일 "collect failed" | 일부 출처 `확인 불가` (키 누락·차단 등) | Actions → collect 로그의 `확인 불가` 줄 확인. 나머지 출처는 정상 기록됨 |
+| GitHub 메일 "publish failed" | 검증 실패(LLM 이 원본에 없는 숫자·ID 작성) 또는 Notion 오류 | 로그 확인. 검증 실패분은 `data/runs/<id>-validation-failed/` 에 보관되고 다음 수집 때 다시 후보가 됨 |
+| collect 가 "pending 미처리" 로 실패 | 이전 회차가 publish 안 됨 | Actions → publish → Run workflow 수동 실행 후 collect 재실행 |
+| 기업 추가·삭제 | — | `config/watchlist.yaml` 의 `active` 만 수정 |
