@@ -211,5 +211,6 @@ def fmp(companies, today, days_ahead, seen, snap, now):
                              f"symbol={c['ticker']}", r, now,
                              changes=[{"field": "date", "old": old, "new": r["date"]}] if moved else [],
                              snapshot=[skey, r["date"]]))
-    return events, {}, [r for r in d if r.get("symbol") in {c["ticker"] for c in companies}]
+    # total_rows: lets us tell "FMP returned nothing" (plan/limit) from "no earnings for our tickers"
+    return events, {}, {"total_rows": len(d), "matched": [r for r in d if r.get("symbol") in {c["ticker"] for c in companies}]}
 
