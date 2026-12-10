@@ -32,8 +32,8 @@ companies:
     active: false
     name: Eli Lilly and Company
     cik: "0000059478"
-    ctgov_sponsors: ["Eli Lilly"]
-    lead_sponsor_aliases: ["eli lilly"]
+    ctgov_sponsors: ["Eli Lilly", "Loxo Oncology"]
+    lead_sponsor_aliases: ["eli lilly", "loxo oncology"]   # Loxo = Lilly 자회사, Verve 는 "eli lilly" 포함으로 매칭
     pubmed_query: '"Eli Lilly"[ad] AND (tirzepatide OR donanemab)'   # 논문 수가 많아 키워드로 좁힘 (G4 후 조정)
 
   - ticker: RXRX
@@ -48,6 +48,6 @@ companies:
     active: false
     name: Schrödinger, Inc.
     cik: "0001490978"
-    ctgov_sponsors: ["Schrodinger"]
+    ctgov_sponsors: ["Schrödinger"]   # CT.gov 검색은 움라우트 필요 (Schrodinger 는 0건)
     lead_sponsor_aliases: ["schrodinger"]
     pubmed_query: '"Schrodinger"[ad] AND drug'

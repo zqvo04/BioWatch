@@ -102,6 +102,7 @@ def ctgov(c, since, seen, snap, now):
             token = d.get("nextPageToken")
             if not token:
                 break
+            time.sleep(1.3)  # CT.gov ~50 req/min (unverified); LLY needs ~30 pages
     events, baseline = [], {}
     for nct, s in studies.items():
         p = s["protocolSection"]
