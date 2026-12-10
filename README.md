@@ -35,9 +35,17 @@ BioWatch는 자동 매수·매도 또는 자동 결론 시스템이 아닙니다
 
 모든 핵심 주장에는 원문 출처와 자료 기준일을 연결합니다. 사실·해석·개인 의견을 명확히 구분하며, 가설을 바꿀 때는 기존 판단을 지우지 않고 변경 이유와 새 근거를 기록합니다. 투자 또는 의료 주제의 블로그 글은 교육·리서치 목적임을 명시하고, 이해상충과 정정 내역을 투명하게 공개합니다.
 
-## 다음 단계
+## 워치리스트 이벤트 파이프라인
 
-로드맵의 첫 실행 단계가 끝난 뒤에만 `config/`, `pipeline/`, `tests/`, `state/`를 추가해 공식 데이터원의 후보 수집 자동화를 도입합니다. 자동화는 URL·메타데이터·중복 방지까지만 담당하고, 사용자 해석을 자동으로 확정하지 않습니다.
+워치리스트 기업(`config/watchlist.yaml`)의 SEC 8-K, ClinicalTrials.gov 변경, FMP 실적 일정, PubMed 논문을 수집해 Notion Events DB 에 `미확인` 상태로 기록합니다. 사실(날짜·수치·ID)은 코드만 기록하고, LLM 은 중요도·의미 해석만 담당하며, 원본에 없는 숫자·ID 가 LLM 출력에 있으면 Notion 쓰기를 전부 중단합니다.
+
+| 단계 | 실행 위치 | 코드 |
+|---|---|---|
+| 수집·diff (월·수·금 UTC 13:00) | GitHub Actions `collect` | `pipeline/collect.py`, `pipeline/sources.py` |
+| 중요도·해석 (UTC 14:00) | Hermes 예약 작업 (GitHub API 로 읽고 쓰기) | `prompts/classify.md` |
+| 검증·Notion 기록 | GitHub Actions `publish` | `pipeline/validate.py`, `pipeline/publish.py` |
+
+운영 절차·설정·장애 대응: [`docs/operations/hermes-runbook.ko.md`](docs/operations/hermes-runbook.ko.md). 로컬 PC 설치는 필요 없습니다 (`.env.example` 은 개발·테스트용).
 
 ---
 
